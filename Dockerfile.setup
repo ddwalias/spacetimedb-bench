@@ -1,0 +1,22 @@
+FROM clockworklabs/spacetime:latest
+
+USER root
+
+# Install dependencies and setup script in one layer
+RUN apt-get update && apt-get install -y \
+    curl \
+    build-essential \
+    pkg-config \
+    libssl-dev \
+    git \
+    nodejs \
+    npm \
+    postgresql-client \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+
+COPY setup-docker.sh /setup-docker.sh
+RUN chmod +x /setup-docker.sh
+
+ENTRYPOINT ["/setup-docker.sh"]

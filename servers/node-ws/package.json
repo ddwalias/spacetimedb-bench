@@ -1,0 +1,12 @@
+{
+    "name": "node-ws-bench-server",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node --experimental-strip-types server.ts"
+    },
+    "dependencies": {
+        "postgres": "^3.4.8",
+        "ws": "^8.19.0"
+    }
+}

@@ -1,0 +1,23 @@
+# Build artifacts
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+*.log
+
+# Environment and Secrets
+.env
+.env.local
+
+# SpacetimeDB CLI
+.stdb_cli/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thmubs.db

@@ -1,0 +1,10 @@
+[package]
+name = "bench-stdb-rust-module"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+spacetimedb = "2.0.1"
+
+[lib]
+crate-type = ["cdylib"]

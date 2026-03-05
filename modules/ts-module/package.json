@@ -1,0 +1,14 @@
+{
+    "name": "bench-stdb-module",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "spacetimedb": "^2.0.1"
+    },
+    "scripts": {
+        "build": "tsc"
+    },
+    "devDependencies": {
+        "typescript": "^5.9.3"
+    }
+}

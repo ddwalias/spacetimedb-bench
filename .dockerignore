@@ -1,0 +1,8 @@
+target/
+node_modules/
+.git/
+.env
+setup.sh
+Dockerfile.setup
+*Log
+*.log

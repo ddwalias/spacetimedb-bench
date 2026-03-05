@@ -1,0 +1,12 @@
+{
+    "name": "bun-http-bench-server",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "bun run server.ts"
+    },
+    "dependencies": {},
+    "devDependencies": {
+        "@types/node": "^24.11.0"
+    }
+}

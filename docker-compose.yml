@@ -1,0 +1,140 @@
+services:
+  pg:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    command: >
+      -c fsync=on -c synchronous_commit=off -c shared_buffers=2GB -c work_mem=64MB -c max_connections=10000 -c default_transaction_isolation=serializable
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  spacetimedb:
+    image: clockworklabs/spacetime:latest
+    user: root
+    command: start --listen-addr 0.0.0.0:3000 --data-dir /data_final
+    ports:
+      - "3000:3000"
+    volumes:
+      - spacetime_data_final:/data_final
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:3000/v1/health || exit 1" ]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  spacetimedb-setup:
+    build:
+      context: .
+      dockerfile: Dockerfile.setup
+    depends_on:
+      spacetimedb:
+        condition: service_healthy
+      pg:
+        condition: service_healthy
+    volumes:
+      - .:/src
+      - /var/run/docker.sock:/var/run/docker.sock
+    profiles: [ "setup" ]
+
+  node-http:
+    build:
+      context: ./servers/node-http
+      dockerfile: Dockerfile
+    ports:
+      - "${NODE_HTTP_PORT}:${NODE_HTTP_PORT}"
+    environment:
+      PG_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      PORT: ${NODE_HTTP_PORT}
+      SEED_ACCOUNTS: ${SEED_ACCOUNTS}
+      SEED_INITIAL_BALANCE: ${SEED_INITIAL_BALANCE}
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  node-ws:
+    build:
+      context: ./servers/node-ws
+      dockerfile: Dockerfile
+    ports:
+      - "${NODE_WS_PORT}:${NODE_WS_PORT}"
+    environment:
+      PG_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      PORT: ${NODE_WS_PORT}
+      SEED_ACCOUNTS: ${SEED_ACCOUNTS}
+      SEED_INITIAL_BALANCE: ${SEED_INITIAL_BALANCE}
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  bun-http:
+    build:
+      context: ./servers/bun-http
+      dockerfile: Dockerfile
+    ports:
+      - "${BUN_HTTP_PORT}:${BUN_HTTP_PORT}"
+    environment:
+      PG_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      PORT: ${BUN_HTTP_PORT}
+      SEED_ACCOUNTS: ${SEED_ACCOUNTS}
+      SEED_INITIAL_BALANCE: ${SEED_INITIAL_BALANCE}
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  bun-ws:
+    build:
+      context: ./servers/bun-ws
+      dockerfile: Dockerfile
+    ports:
+      - "${BUN_WS_PORT}:${BUN_WS_PORT}"
+    environment:
+      PG_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      PORT: ${BUN_WS_PORT}
+      SEED_ACCOUNTS: ${SEED_ACCOUNTS}
+      SEED_INITIAL_BALANCE: ${SEED_INITIAL_BALANCE}
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  rust-http:
+    build:
+      context: ./servers/rust-http
+      dockerfile: Dockerfile
+    ports:
+      - "${RUST_HTTP_PORT}:${RUST_HTTP_PORT}"
+    environment:
+      PG_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      PORT: ${RUST_HTTP_PORT}
+      SEED_ACCOUNTS: ${SEED_ACCOUNTS}
+      SEED_INITIAL_BALANCE: ${SEED_INITIAL_BALANCE}
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  rust-ws:
+    build:
+      context: ./servers/rust-ws
+      dockerfile: Dockerfile
+    ports:
+      - "${RUST_WS_PORT}:${RUST_WS_PORT}"
+    environment:
+      PG_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      PORT: ${RUST_WS_PORT}
+      SEED_ACCOUNTS: ${SEED_ACCOUNTS}
+      SEED_INITIAL_BALANCE: ${SEED_INITIAL_BALANCE}
+    depends_on:
+      pg:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  spacetime_data_final:
